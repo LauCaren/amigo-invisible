@@ -205,7 +205,7 @@ canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .clue p{margin:0 0 12px}
 .clue textarea{resize:vertical;line-height:1.45}
 .crow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 6px}
-.tips{padding-left:18px;margin:10px 0}
+.tips{padding-left:18px;margin:10px 0}.send{background:linear-gradient(135deg,#c62a35,#9c1a23);border:0;color:#fff;min-width:150px}.send:disabled{opacity:.6;cursor:default}.cstat{margin:4px 0 0;font-weight:600;font-size:15px;min-height:1.4em}.cstat.ok{color:#1d6b47}.cstat.bad{color:#b3202a}
 .tips li{margin:4px 0}
 canvas.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 </style>
@@ -235,15 +235,17 @@ canvas.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-
     </div>
     <div class="clue" id="clue" hidden>
       <h2>Tu pista</h2>
-      <p>El día de la entrega, <b id="cTo"></b> va a leer tu pista en voz alta frente a todos y va a tener que adivinar quién le regaló. Escribila corta y sin decir tu nombre.</p>
+      <p>El día de la entrega, el organizador va a leer tu pista en voz alta frente a todos y <b id="cTo"></b> va a tener que adivinar quién le regaló. Escribila corta y sin decir tu nombre.</p>
       <textarea id="clueTx" rows="4" maxlength="280" aria-label="Tu pista" placeholder="Ej.: Siempre llego tarde a los almuerzos, pero nunca me pierdo el postre."></textarea>
-      <div class="crow"><span id="cCount" class="hint">0/280</span><button id="clueCp">Copiar pista</button></div>
+      <div class="crow"><span id="cCount" class="hint">0/280</span><button id="clueSend" class="send">Enviar pista</button></div>
+      <p class="cstat" id="cStat" role="status"></p>
       <ul class="tips hint">
         <li>Algo tuyo que esa persona conozca, pero que no sea demasiado obvio.</li>
         <li>Con dos o tres líneas alcanza. Si rima, mejor.</li>
-        <li>Pasala a una tarjeta y pegala en el regalo, así se lee cuando lo abran.</li>
+        <li>Cuando esté lista, tocá <b>Enviar pista</b>. Le llega al organizador sin tu nombre: solo dice para quién es.</li>
+        <li>Si después la querés cambiar, editala y enviala de nuevo. Vale la última.</li>
       </ul>
-      <p class="hint">La pista se guarda solo en este celular. Nadie más la ve.</p>
+      <p class="hint">Además queda guardada en este celular, por si la querés retocar.</p>
     </div>
   </section>
 </main>
@@ -468,11 +470,26 @@ $('#openBtn').addEventListener('click',()=>{
   setTimeout(()=>confetti(160),350);
   setTimeout(()=>{$('#clue').hidden=false},900);
 });
-$('#clueTx').addEventListener('input',e=>{try{localStorage.setItem(clueKey(),e.target.value)}catch(er){}clueCount()});
-$('#clueCp').addEventListener('click',async e=>{
-  const b=e.currentTarget;
-  try{await navigator.clipboard.writeText($('#clueTx').value);b.textContent='Copiada'}catch(er){b.textContent='No se pudo copiar'}
-  setTimeout(()=>{b.textContent='Copiar pista'},1500);
+$('#clueTx').addEventListener('input',e=>{try{localStorage.setItem(clueKey(),e.target.value)}catch(er){}clueCount();clueStatus()});
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeVabF9xHjq1NLNbIBP30sRV9iDFf5kN5BcENBREnp1gj0Mtw/formResponse';
+const sentKey=()=>clueKey()+'-enviada';
+function clueStatus(){
+  let sent=null;try{sent=localStorage.getItem(sentKey())}catch(e){}
+  const now=$('#clueTx').value.trim(),st2=$('#cStat');
+  if(sent!==null&&sent===now&&now){st2.textContent='Pista enviada. ¡Listo!';st2.className='cstat ok';$('#clueSend').textContent='Enviada'}
+  else if(sent!==null){st2.textContent='Cambiaste la pista: enviala de nuevo para que valga esta.';st2.className='cstat';$('#clueSend').textContent='Enviar de nuevo'}
+  else{st2.textContent='';st2.className='cstat';$('#clueSend').textContent='Enviar pista'}
+}
+$('#clueSend').addEventListener('click',async e=>{
+  const b=e.currentTarget,txt=$('#clueTx').value.trim(),to=$('#cTo').textContent;
+  if(txt.length<5){$('#cStat').textContent='Escribí la pista antes de enviarla.';$('#cStat').className='cstat bad';return}
+  b.disabled=true;b.textContent='Enviando…';
+  try{
+    await fetch(FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.809783778':to,'entry.310296846':txt})});
+    try{localStorage.setItem(sentKey(),txt)}catch(er){}
+    clueStatus();confetti(60);
+  }catch(er){$('#cStat').textContent='No se pudo enviar. Revisá tu conexión y probá de nuevo.';$('#cStat').className='cstat bad';b.textContent='Enviar pista'}
+  b.disabled=false;
 });
 let revSnow=false;
 function showReveal(code){
@@ -484,7 +501,7 @@ function showReveal(code){
   document.querySelector('.top').hidden=true;
   $('#flip').classList.remove('flipped');$('#hang').classList.remove('still');
   $('#hang').hidden=!o;$('#bad').hidden=!!o;
-  if(o){$('#tagTo').textContent=o.d;$('#who').textContent=o.r;$('#cTo').textContent=o.r;$('#rnote').textContent=o.n||'';$('#rnote').hidden=!o.n}
+  if(o){$('#tagTo').textContent=o.d;$('#who').textContent=o.r;$('#cTo').textContent=o.r;$('#rnote').textContent=o.n||'';$('#rnote').hidden=!o.n;clueStatus()}
   if(!revSnow){revSnow=true;snow($('#snowRev'),5200)}
 }
 let topSnow=false;
