@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amigo invisible</title>
+<meta name="claude:search" content="Sorteo de amigo invisible (amigo secreto) para Navidad. Cargás los nombres y teléfonos, la página sortea sin mostrar resultados y genera un link privado por persona para mandar por WhatsApp. Cada uno abre su link, ve una etiqueta de regalo con el nombre de a quién le regala y escribe una pista para que lo adivinen el día de la entrega.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, familiar, festivo pero prolijo
+   IDEA: etiqueta de regalo atada con hilo; cada link es una etiqueta cerrada
+   PICTURE: la herramienta misma arriba; en la revelación, una etiqueta grande que se da vuelta
+   COLOUR and TYPE: rojo navideño dominante, verde pino de apoyo, dorado de acento; DM Serif Display + Figtree
+   LAYOUT: una columna tranquila de hasta 680px, bandas a lo ancho */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1a17,#f3eee8);--mute:light-dark(#6a625a,#b3a99f);--red:light-dark(#b3202a,#d6454e);--redk:light-dark(#8e1820,#a8323a);--pine:light-dark(#1f4d3a,#6fb592);--gold:#e2b23c;--card:light-dark(#ffffff,#201b18);--soft:light-dark(#f6f1ec,#1c1714);--line:light-dark(#e6ddd3,#3a322c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:680px;margin:0 auto}
+button,.btn{font:600 16px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+.hint{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.top .wrap{position:relative;z-index:1}
+.top h1{font-size:clamp(34px,6vw,50px)}
+.top p{margin:10px 0 0;max-width:46ch;opacity:.92}
+.garland{position:absolute;right:-10px;top:0;width:min(46%,360px);height:100%;opacity:.95}
+@media(max-width:600px){.garland{opacity:.28}}
+</style>
+<header class="band top">
+  <svg class="garland" viewBox="0 0 360 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true">
+    <defs>
+      <g id="tag"><path d="M0 0h30l14 14v40H-14V14z" fill="#fff"/><circle cx="15" cy="12" r="4" fill="#b3202a"/></g>
+    </defs>
+    <path d="M0 8 Q180 60 360 8" fill="none" stroke="#e2b23c" stroke-width="2"/>
+    <g stroke="#e2b23c" stroke-width="1.5"><line x1="70" y1="24" x2="70" y2="70"/><line x1="170" y1="34" x2="170" y2="110"/><line x1="270" y1="28" x2="270" y2="60"/></g>
+    <use href="#tag" x="55" y="66" transform="rotate(-6 70 90)"/>
+    <use href="#tag" x="155" y="106" transform="rotate(5 170 130)"/>
+    <use href="#tag" x="255" y="56" transform="rotate(-3 270 80)"/>
+    <circle cx="120" cy="40" r="7" fill="#1f4d3a"/><circle cx="220" cy="40" r="7" fill="#e2b23c"/><circle cx="320" cy="20" r="6" fill="#fff"/>
+  </svg>
+  <div class="wrap">
+    <h1>Amigo invisible en familia</h1>
+    <p id="sub">Cargá a todos, sorteá y mandale a cada uno su link por WhatsApp. Vos no vas a ver a quién le tocó cada uno.</p>
+  </div>
+</header>
+
+<style>
+.sec{border-bottom:1px solid var(--line)}
+.sec h2{font-size:28px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1.1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:10px}
+.row .n{color:var(--mute);font-weight:700;text-align:right}
+.rm{padding:0;font-size:22px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:22px minmax(0,1fr) 44px}.row .phw{grid-column:2/3}}
+.phw{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.phw span{padding:0 2px 0 12px;color:var(--mute);white-space:nowrap;font-size:15px}
+.phw input{border:0;background:transparent;min-height:41px;padding-left:6px}
+.phw input:focus-visible{outline:none}.phw:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.add{margin-top:14px}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}
+.chip button{min-height:34px;width:34px;padding:0;border:0;background:transparent;font-size:20px;color:var(--mute)}
+.exrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+@media(max-width:600px){.exrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.exrow button{grid-column:1/-1}}
+.go{width:100%;min-height:56px;background:var(--red);border-color:var(--red);color:#fff;font-size:19px;border-radius:14px;margin-top:6px}
+.go:hover{background:var(--redk)}
+.err{color:var(--red);font-weight:600;margin:12px 0 0}
+</style>
+<main id="setup">
+  <section class="band sec"><div class="wrap">
+    <h2>Quiénes participan</h2>
+    <p class="hint">El +54 9 11 ya está puesto: escribí solo los 8 números (por ejemplo 2345 6789). Si alguien no tiene WhatsApp, dejalo vacío y le copiás el link.</p>
+    <div id="people"></div>
+    <button class="add" id="addP">+ Agregar persona</button>
+  </div></section>
+
+  <section class="band sec"><div class="wrap">
+    <h2>Excepciones</h2>
+    <p class="hint">Opcional. Por ejemplo, parejas o hermanos que no quieren tocarse entre sí.</p>
+    <div class="exrow"><select id="exA" aria-label="Primera persona"></select><select id="exB" aria-label="Segunda persona"></select><button id="addX">Que no se toquen</button></div>
+    <div class="pairs" id="pairs"></div>
+  </div></section>
+
+  <section class="band sec"><div class="wrap">
+    <h2>Datos para todos</h2>
+    <p class="hint">Opcional. Lo ve cada uno junto con su resultado.</p>
+    <textarea id="note" rows="2" maxlength="140" placeholder="Presupuesto, fecha y lugar del encuentro"></textarea>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <button class="go" id="drawBtn">Sortear en secreto</button>
+    <p class="err" id="err" role="alert"></p>
+  </div></section>
+</main>
+
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.bar{flex:1;height:10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pine);transition:width .3s}
+.person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.person b{font-size:18px}
+.person .tel{color:var(--mute);font-size:14px;white-space:nowrap}
+.person .warn{color:var(--red);font-size:13px;display:block}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.wa{background:var(--pine);border-color:var(--pine);color:#fff}
+.done{color:var(--pine);font-weight:700;font-size:14px}
+@media(max-width:600px){.person{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+.again{margin-top:22px;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.again p{margin:0 0 10px}
+.danger{background:var(--red);border-color:var(--red);color:#fff}
+</style>
+<main id="res" hidden>
+  <section class="band"><div class="wrap">
+    <h2 style="font-size:32px">Listo, el sorteo está hecho</h2>
+    <p class="hint" id="when"></p>
+    <p>Tocá <b>Enviar por WhatsApp</b> en cada persona y después mandá el mensaje. No abras los links de los demás: ahí está su resultado.</p>
+    <div class="prog"><div class="bar"><i id="barI"></i></div><span id="progT" class="hint"></span></div>
+    <div id="list"></div>
+    <div class="again">
+      <p id="againTxt">¿Te equivocaste en algo? Podés editar la lista y volver a sortear.</p>
+      <button id="againBtn">Editar y sortear de nuevo</button>
+      <button id="againYes" class="danger" hidden>Sí, borrar este sorteo</button>
+      <button id="againNo" hidden>Cancelar</button>
+    </div>
+  </div></section>
+</main>
+
+<style>
+.revband{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:var(--soft)}
+.string{width:2px;height:60px;background:var(--gold)}
+.tag{position:relative;width:min(340px,86vw);background:var(--card);border:1.5px solid var(--line);border-radius:6px 6px 18px 18px;clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);padding:74px 26px 30px;text-align:center;box-shadow:0 18px 40px -20px rgba(0,0,0,.35)}
+.tag::before{content:"";position:absolute;top:22px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--soft);border:3px solid var(--gold)}
+.tag .lbl{color:var(--mute);font-size:14px;font-weight:600}
+.tag .big{font-size:clamp(36px,9vw,50px);color:var(--red);margin:6px 0 14px;overflow-wrap:anywhere}
+.tag .to{font-size:24px;margin:4px 0 18px}
+.open{background:var(--red);border-color:var(--red);color:#fff;width:100%}
+#back{animation:pop .5s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
+.rnote{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px;overflow-wrap:anywhere}
+.revnote{max-width:340px;text-align:center;margin-top:22px}
+.clue{width:min(520px,92vw);margin-top:28px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px;animation:pop .5s ease-out}
+.clue h2{font-size:28px;color:var(--pine);margin-bottom:6px}
+.clue p{margin:0 0 12px}
+.clue textarea{resize:vertical;line-height:1.45}
+.crow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 6px}
+.tips{padding-left:18px;margin:10px 0}
+.tips li{margin:4px 0}
+</style>
+<main id="rev" hidden>
+  <section class="band revband">
+    <div class="string" aria-hidden="true"></div>
+    <div class="tag" id="front">
+      <div class="lbl">Amigo invisible de Navidad</div>
+      <div class="to">Para <span id="tagTo"></span></div>
+      <p class="hint">Fijate que nadie esté mirando tu pantalla.</p>
+      <button class="open" id="openBtn">Ver a quién le regalo</button>
+    </div>
+    <div class="tag" id="back" hidden>
+      <div class="lbl">Te toca regalarle a</div>
+      <div class="big" id="who"></div>
+      <p class="rnote" id="rnote" hidden></p>
+      <p class="hint">Es secreto: no se lo cuentes a nadie.</p>
+    </div>
+    <div class="tag" id="bad" hidden>
+      <div class="to">Este link no funciona</div>
+      <p class="hint">Puede que se haya cortado al copiarlo. Pedile a quien organizó que te lo vuelva a mandar.</p>
+    </div>
+    <div class="clue" id="clue" hidden>
+      <h2>Tu pista</h2>
+      <p>El día de la entrega, <b id="cTo"></b> va a leer tu pista en voz alta frente a todos y va a tener que adivinar quién le regaló. Escribila corta y sin decir tu nombre.</p>
+      <textarea id="clueTx" rows="4" maxlength="280" aria-label="Tu pista" placeholder="Ej.: Siempre llego tarde a los almuerzos, pero nunca me pierdo el postre."></textarea>
+      <div class="crow"><span id="cCount" class="hint">0/280</span><button id="clueCp">Copiar pista</button></div>
+      <ul class="tips hint">
+        <li>Algo tuyo que esa persona conozca, pero que no sea demasiado obvio.</li>
+        <li>Con dos o tres líneas alcanza. Si rima, mejor.</li>
+        <li>Pasala a una tarjeta y pegala en el regalo, así se lee cuando lo abran.</li>
+      </ul>
+      <p class="hint">La pista se guarda solo en este celular. Nadie más la ve.</p>
+    </div>
+  </section>
+</main>
+
+<style>
+.paste{background:var(--soft);border-top:1px solid var(--line)}
+.paste .f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+</style>
+<footer class="band paste" id="pasteBox"><div class="wrap">
+  <b>¿Te llegó un link y no se abrió bien?</b>
+  <div class="f"><input id="pasteIn" placeholder="Pegá acá el link o el mensaje entero" aria-label="Link recibido"><button id="pasteBtn">Ver</button></div>
+</div></footer>
+
+<script>
+{
+const BASE='';
+const KEY='amigo-invisible-navidad';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const nw=()=>({id:uid(),name:'',phone:''});
+function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+let st=load()||{p:[nw(),nw(),nw(),nw()],x:[],note:'',draw:null};
+const baseUrl=()=>BASE.startsWith('http')?BASE:location.href.split('#')[0];
+
+function enc(obj){
+  const b=new TextEncoder().encode(JSON.stringify(obj));
+  const salt=crypto.getRandomValues(new Uint8Array(2));
+  let s=((salt[0]<<8)|salt[1])^0x5a17;const out=[salt[0],salt[1]];
+  for(const x of b){s=(Math.imul(s,1103515245)+12345)>>>0;out.push(x^((s>>>16)&255))}
+  return 's-'+out.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function dec(code){
+  try{
+    const h=code.replace(/^#?s-/i,'').toLowerCase();
+    if(!/^[0-9a-f]+$/.test(h)||h.length<10||h.length%2)return null;
+    const by=h.match(/../g).map(x=>parseInt(x,16));
+    let s=((by[0]<<8)|by[1])^0x5a17;const out=[];
+    for(const x of by.slice(2)){s=(Math.imul(s,1103515245)+12345)>>>0;out.push(x^((s>>>16)&255))}
+    const o=JSON.parse(new TextDecoder().decode(new Uint8Array(out)));
+    return o&&o.d&&o.r?o:null;
+  }catch(e){return null}
+}
+function normPhone(raw){
+  const t=(raw||'').trim();if(!t)return '';
+  let d=t.replace(/\D/g,'');
+  if(t.startsWith('+')&&!d.startsWith('54'))return d;
+  if(d.startsWith('549'))return d;
+  if(d.startsWith('54'))return '549'+d.slice(2);
+  d=d.replace(/^0/,'');
+  if(d.length===10&&d.startsWith('15'))return '54911'+d.slice(2);
+  if(d.length===8)return '54911'+d;
+  return '549'+d;
+}
+
+function renderPeople(){
+  $('#people').innerHTML=st.p.map((p,i)=>`<div class="row" data-id="${p.id}"><span class="n">${i+1}</span><input class="nm" placeholder="Nombre" value="${esc(p.name)}" aria-label="Nombre ${i+1}" autocomplete="off"><label class="phw"><span>+54 9 11</span><input class="ph" inputmode="tel" placeholder="2345 6789" value="${esc(p.phone)}" aria-label="Teléfono ${i+1}" autocomplete="off"></label><button class="rm" aria-label="Quitar a la persona ${i+1}">×</button></div>`).join('');
+}
+function renderExcl(){
+  const named=st.p.filter(p=>p.name.trim());
+  const opts='<option value="">Elegí…</option>'+named.map(p=>`<option value="${p.id}">${esc(p.name.trim())}</option>`).join('');
+  const a=$('#exA').value,b=$('#exB').value;
+  $('#exA').innerHTML=opts;$('#exB').innerHTML=opts;$('#exA').value=a;$('#exB').value=b;
+  const nm=id=>(st.p.find(p=>p.id===id)||{}).name;
+  st.x=st.x.filter(([u,v])=>nm(u)&&nm(v));
+  $('#pairs').innerHTML=st.x.map(([u,v],i)=>`<span class="chip">${esc(nm(u).trim())} y ${esc(nm(v).trim())}<button data-i="${i}" aria-label="Quitar excepción">×</button></span>`).join('');
+}
+
+$('#people').addEventListener('input',e=>{
+  const row=e.target.closest('.row');if(!row)return;
+  const p=st.p.find(q=>q.id===row.dataset.id);if(!p)return;
+  if(e.target.classList.contains('nm')){p.name=e.target.value;renderExcl()}
+  else p.phone=e.target.value;
+  save();
+});
+$('#people').addEventListener('click',e=>{
+  if(!e.target.classList.contains('rm'))return;
+  const id=e.target.closest('.row').dataset.id;
+  st.p=st.p.filter(p=>p.id!==id);if(!st.p.length)st.p.push(nw());
+  save();renderPeople();renderExcl();
+});
+$('#addP').addEventListener('click',()=>{st.p.push(nw());save();renderPeople();renderExcl();const ins=document.querySelectorAll('#people .nm');ins[ins.length-1].focus()});
+$('#addX').addEventListener('click',()=>{
+  const a=$('#exA').value,b=$('#exB').value;
+  if(!a||!b||a===b)return;
+  if(!st.x.some(([u,v])=>(u===a&&v===b)||(u===b&&v===a)))st.x.push([a,b]);
+  $('#exA').value='';$('#exB').value='';save();renderExcl();
+});
+$('#pairs').addEventListener('click',e=>{const i=e.target.dataset.i;if(i===undefined)return;st.x.splice(+i,1);save();renderExcl()});
+$('#note').addEventListener('input',e=>{st.note=e.target.value;save()});
+
+function shuffle(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+$('#drawBtn').addEventListener('click',()=>{
+  const err=$('#err');err.textContent='';
+  const named=st.p.filter(p=>p.name.trim());
+  if(named.length<3){err.textContent='Necesitás al menos 3 personas con nombre.';return}
+  const seen=new Set();
+  for(const p of named){const k=p.name.trim().toLowerCase();if(seen.has(k)){err.textContent=`Hay dos personas llamadas "${p.name.trim()}". Agregales algo para distinguirlas.`;return}seen.add(k)}
+  const bad=new Set(st.x.flatMap(([u,v])=>[u+'|'+v,v+'|'+u]));
+  let perm=null;
+  for(let t=0;t<30000&&!perm;t++){
+    const c=shuffle(named.length);
+    if(c.every((j,i)=>j!==i&&!bad.has(named[i].id+'|'+named[j].id)))perm=c;
+  }
+  if(!perm){err.textContent='Con esas excepciones no hay forma de armar el sorteo. Sacá alguna y probá de nuevo.';return}
+  const note=st.note.trim();
+  st.draw={at:Date.now(),sent:{},list:named.map((p,i)=>({id:p.id,name:p.name.trim(),phone:normPhone(p.phone),code:enc({d:p.name.trim(),r:named[perm[i]].name.trim(),n:note})}))};
+  perm=null;save();route();scrollTo(0,0);
+});
+
+function msgFor(p){
+  return `Hola ${p.name}! Ya hicimos el sorteo del amigo invisible de Navidad.\n\nTocá este link para ver a quién le tenés que regalar y escribir tu pista (es solo para vos, no lo reenvíes):\n${baseUrl()}#${p.code}`;
+}
+function renderRes(){
+  const d=st.draw,L=d.list,sent=L.filter(p=>d.sent[p.id]).length;
+  $('#when').textContent='Sorteo hecho el '+new Date(d.at).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+` · ${L.length} personas`;
+  $('#barI').style.width=(sent/L.length*100)+'%';
+  $('#progT').textContent=`${sent} de ${L.length} enviados`;
+  $('#list').innerHTML=L.map(p=>{
+    const ok=!p.phone||!p.phone.startsWith('549')||p.phone.length===13;
+    const tel=p.phone?`<span class="tel">+${esc(p.phone)}</span>${ok?'':'<span class="warn">Revisá el número: código de área sin 0 y sin 15</span>'}`:'<span class="tel">Sin teléfono</span>';
+    const wa=p.phone?`<a class="btn wa" data-id="${p.id}" href="https://wa.me/${esc(p.phone)}?text=${encodeURIComponent(msgFor(p))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:'';
+    return `<div class="person"><div><b>${esc(p.name)}</b> ${d.sent[p.id]?'<span class="done">· Enviado</span>':''}<br>${tel}</div><div class="acts">${wa}<button class="cp" data-id="${p.id}">Copiar mensaje</button></div></div>`;
+  }).join('');
+}
+$('#list').addEventListener('click',async e=>{
+  const el=e.target.closest('[data-id]');if(!el)return;
+  const p=st.draw.list.find(q=>q.id===el.dataset.id);if(!p)return;
+  if(el.classList.contains('cp')){
+    try{await navigator.clipboard.writeText(msgFor(p));el.textContent='Copiado'}catch(er){el.textContent='No se pudo copiar'}
+    setTimeout(()=>{st.draw.sent[p.id]=true;save();renderRes()},900);
+  }else{st.draw.sent[p.id]=true;save();setTimeout(renderRes,300)}
+});
+$('#againBtn').addEventListener('click',()=>{
+  $('#againTxt').textContent='Ojo: los links que ya mandaste van a seguir mostrando este sorteo. Si volvés a sortear, tenés que mandarle el link nuevo a todos.';
+  $('#againBtn').hidden=true;$('#againYes').hidden=false;$('#againNo').hidden=false;
+});
+const resetAgain=()=>{$('#againTxt').textContent='¿Te equivocaste en algo? Podés editar la lista y volver a sortear.';$('#againBtn').hidden=false;$('#againYes').hidden=true;$('#againNo').hidden=true};
+$('#againNo').addEventListener('click',resetAgain);
+$('#againYes').addEventListener('click',()=>{st.draw=null;save();resetAgain();route();scrollTo(0,0)});
+
+let curCode='';
+const clueKey=()=>KEY+'-pista-'+curCode;
+function clueCount(){$('#cCount').textContent=$('#clueTx').value.length+'/280'}
+$('#openBtn').addEventListener('click',()=>{$('#front').hidden=true;$('#back').hidden=false;$('#clue').hidden=false});
+$('#clueTx').addEventListener('input',e=>{try{localStorage.setItem(clueKey(),e.target.value)}catch(er){}clueCount()});
+$('#clueCp').addEventListener('click',async e=>{
+  const b=e.currentTarget;
+  try{await navigator.clipboard.writeText($('#clueTx').value);b.textContent='Copiada'}catch(er){b.textContent='No se pudo copiar'}
+  setTimeout(()=>{b.textContent='Copiar pista'},1500);
+});
+function showReveal(code){
+  const o=dec(code);
+  curCode=code.replace(/^#/,'').toLowerCase();$('#clue').hidden=true;
+  let saved='';try{saved=localStorage.getItem(clueKey())||''}catch(e){}
+  $('#clueTx').value=saved;clueCount();
+  $('#setup').hidden=true;$('#res').hidden=true;$('#rev').hidden=false;$('#pasteBox').hidden=true;
+  document.querySelector('.top').hidden=true;
+  $('#front').hidden=!o;$('#back').hidden=true;$('#bad').hidden=!!o;
+  if(o){$('#tagTo').textContent=o.d;$('#who').textContent=o.r;$('#cTo').textContent=o.r;$('#rnote').textContent=o.n||'';$('#rnote').hidden=!o.n}
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(/^s-/i.test(h)){showReveal(h);return}
+  document.querySelector('.top').hidden=false;$('#rev').hidden=true;$('#pasteBox').hidden=false;
+  if(st.draw){$('#setup').hidden=true;$('#res').hidden=false;renderRes()}
+  else{$('#res').hidden=true;$('#setup').hidden=false;renderPeople();renderExcl();$('#note').value=st.note||''}
+}
+$('#pasteBtn').addEventListener('click',()=>{
+  const m=$('#pasteIn').value.match(/s-[0-9a-f]{10,}/i);
+  if(!m){$('#pasteIn').value='';$('#pasteIn').placeholder='No encontré un link válido';return}
+  showReveal(m[0]);scrollTo(0,0);
+  try{location.hash=m[0]}catch(e){}
+});
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
