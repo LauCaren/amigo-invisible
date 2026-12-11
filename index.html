@@ -75,7 +75,7 @@ input,select,textarea{font:16px Figtree,system-ui,sans-serif;color:var(--ink);ba
 .phw span{flex:none;padding:0 2px 0 12px;color:var(--mute);white-space:nowrap;font-size:15px}
 .phw input{border:0;background:transparent;min-height:41px;padding-left:6px}
 .phw input:focus-visible{outline:none}.phw:focus-within{outline:3px solid var(--gold);outline-offset:2px}
-.add{margin-top:14px}
+.add{margin-top:14px}.addrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.clr{color:var(--mute);border-color:transparent;background:transparent}
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}
 .chip button{min-height:34px;width:34px;padding:0;border:0;background:transparent;font-size:20px;color:var(--mute)}
@@ -90,7 +90,7 @@ input,select,textarea{font:16px Figtree,system-ui,sans-serif;color:var(--ink);ba
     <h2>Quiénes participan</h2>
     <p class="hint">El +54 9 11 ya está puesto: escribí solo los 8 números (por ejemplo 2345 6789). Si alguien no tiene WhatsApp, dejalo vacío y le copiás el link.</p>
     <div id="people"></div>
-    <button class="add" id="addP">+ Agregar persona</button>
+    <div class="addrow"><button class="add" id="addP">+ Agregar persona</button><button class="add clr" id="clrP">Vaciar lista</button></div>
   </div></section>
 
   <section class="band sec"><div class="wrap">
@@ -121,7 +121,7 @@ input,select,textarea{font:16px Figtree,system-ui,sans-serif;color:var(--ink);ba
 .person .tel{color:var(--mute);font-size:14px;white-space:nowrap}
 .person .warn{color:var(--red);font-size:13px;display:block}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.wa{background:var(--pine);border-color:var(--pine);color:#fff}
+.wa{background:#1d6b47;border-color:#1d6b47;color:#fff}.wa:hover{background:#17573a}
 .done{color:var(--pine);font-weight:700;font-size:14px}
 @media(max-width:600px){.person{grid-template-columns:1fr}.acts{justify-content:flex-start}}
 .again{margin-top:22px;padding:16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
@@ -145,19 +145,21 @@ input,select,textarea{font:16px Figtree,system-ui,sans-serif;color:var(--ink);ba
 </main>
 
 <style>
-.revband{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:var(--soft)}
-.string{width:2px;height:60px;background:var(--gold)}
-.tag{position:relative;width:min(340px,86vw);background:var(--card);border:1.5px solid var(--line);border-radius:6px 6px 18px 18px;clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);padding:74px 26px 30px;text-align:center;box-shadow:0 18px 40px -20px rgba(0,0,0,.35)}
-.tag::before{content:"";position:absolute;top:22px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--soft);border:3px solid var(--gold)}
+#rev{--card:#fff;--ink:#1d1a17;--mute:#6a625a;--line:#e6ddd3;--soft:#f6f1ec;--red:#b3202a;--pine:#1f4d3a;color:var(--ink);color-scheme:light}
+.revband{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;background:radial-gradient(120% 80% at 50% 0%,#c62a35 0%,#b3202a 45%,#8e1820 100%);padding-top:0}
+.string{width:3px;height:clamp(40px,10vh,90px);background:var(--gold)}
+.tag{position:relative;width:min(400px,88vw);background:#fff;border-radius:6px 6px 20px 20px;clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%);padding:84px 30px 34px;text-align:center;filter:drop-shadow(0 22px 30px rgba(0,0,0,.35))}
+.tag::before{content:"";position:absolute;top:24px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#b3202a;border:4px solid var(--gold)}
 .tag .lbl{color:var(--mute);font-size:14px;font-weight:600}
-.tag .big{font-size:clamp(36px,9vw,50px);color:var(--red);margin:6px 0 14px;overflow-wrap:anywhere}
-.tag .to{font-size:24px;margin:4px 0 18px}
-.open{background:var(--red);border-color:var(--red);color:#fff;width:100%}
+.tag .big{font-size:clamp(40px,10vw,56px);color:var(--red);margin:8px 0 16px;overflow-wrap:anywhere}
+.tag .to{font-family:"DM Serif Display",Georgia,serif;font-size:32px;line-height:1.1;margin:6px 0 18px}
+.open{background:var(--red);border-color:var(--red);color:#fff;width:100%;min-height:52px;font-size:17px}
+.open:hover{background:#8e1820}
 #back{animation:pop .5s ease-out}
 @keyframes pop{from{opacity:0;transform:scale(.9) rotate(-3deg)}to{opacity:1;transform:none}}
 .rnote{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px;overflow-wrap:anywhere}
 .revnote{max-width:340px;text-align:center;margin-top:22px}
-.clue{width:min(520px,92vw);margin-top:28px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px;animation:pop .5s ease-out}
+.clue{width:min(520px,92vw);margin:28px 0 8px;background:#fff;border-radius:16px;padding:24px;box-shadow:0 18px 36px -18px rgba(0,0,0,.45);animation:pop .5s ease-out}
 .clue h2{font-size:28px;color:var(--pine);margin-bottom:6px}
 .clue p{margin:0 0 12px}
 .clue textarea{resize:vertical;line-height:1.45}
@@ -219,7 +221,7 @@ const nw=()=>({id:uid(),name:'',phone:''});
 function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 let st=load()||{p:[nw(),nw(),nw(),nw()],x:[],note:'',draw:null};
-const baseUrl=()=>BASE.startsWith('http')?BASE:location.href.split('#')[0];
+const baseUrl=()=>BASE.startsWith('http')?BASE:location.origin+location.pathname;
 
 function enc(obj){
   const b=new TextEncoder().encode(JSON.stringify(obj));
@@ -278,6 +280,13 @@ $('#people').addEventListener('click',e=>{
   save();renderPeople();renderExcl();
 });
 $('#addP').addEventListener('click',()=>{st.p.push(nw());save();renderPeople();renderExcl();const ins=document.querySelectorAll('#people .nm');ins[ins.length-1].focus()});
+let clrT=0;
+$('#clrP').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(!clrT){b.textContent='¿Borrar todos? Tocá de nuevo';b.style.color='var(--red)';clrT=setTimeout(()=>{clrT=0;b.textContent='Vaciar lista';b.style.color=''},3500);return}
+  clearTimeout(clrT);clrT=0;b.textContent='Vaciar lista';b.style.color='';
+  st.p=[nw(),nw(),nw(),nw()];st.x=[];st.note='';$('#note').value='';save();renderPeople();renderExcl();
+});
 $('#addX').addEventListener('click',()=>{
   const a=$('#exA').value,b=$('#exB').value;
   if(!a||!b||a===b)return;
@@ -309,6 +318,7 @@ $('#drawBtn').addEventListener('click',()=>{
 function msgFor(p){
   return `Hola ${p.name}! Ya hicimos el sorteo del amigo invisible de Navidad.\n\nTocá este link para ver a quién le tenés que regalar y escribir tu pista (es solo para vos, no lo reenvíes):\n${baseUrl()}#${p.code}`;
 }
+function fmtPhone(n){return n.startsWith('54911')&&n.length===13?'+54 9 11 '+n.slice(5,9)+'-'+n.slice(9):'+'+n}
 function renderRes(){
   const d=st.draw,L=d.list,sent=L.filter(p=>d.sent[p.id]).length;
   $('#when').textContent='Sorteo hecho el '+new Date(d.at).toLocaleString('es-AR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+` · ${L.length} personas`;
@@ -316,7 +326,7 @@ function renderRes(){
   $('#progT').textContent=`${sent} de ${L.length} enviados`;
   $('#list').innerHTML=L.map(p=>{
     const ok=!p.phone||!p.phone.startsWith('549')||p.phone.length===13;
-    const tel=p.phone?`<span class="tel">+${esc(p.phone)}</span>${ok?'':'<span class="warn">Revisá el número: código de área sin 0 y sin 15</span>'}`:'<span class="tel">Sin teléfono</span>';
+    const tel=p.phone?`<span class="tel">${esc(fmtPhone(p.phone))}</span>${ok?'':'<span class="warn">Revisá el número: código de área sin 0 y sin 15</span>'}`:'<span class="tel">Sin teléfono</span>';
     const wa=p.phone?`<a class="btn wa" data-id="${p.id}" href="https://wa.me/${esc(p.phone)}?text=${encodeURIComponent(msgFor(p))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>`:'';
     return `<div class="person"><div><b>${esc(p.name)}</b> ${d.sent[p.id]?'<span class="done">· Enviado</span>':''}<br>${tel}</div><div class="acts">${wa}<button class="cp" data-id="${p.id}">Copiar mensaje</button></div></div>`;
   }).join('');
