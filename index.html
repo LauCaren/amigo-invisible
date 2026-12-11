@@ -91,7 +91,7 @@ canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .phw span{flex:none;padding:0 2px 0 12px;color:var(--mute);white-space:nowrap;font-size:15px}
 .phw input{border:0;background:transparent;min-height:41px;padding-left:6px}
 .phw input:focus-visible{outline:none}.phw:focus-within{outline:3px solid var(--gold);outline-offset:2px}
-.add{margin-top:14px}.addrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.clr{color:var(--mute);border-color:transparent;background:transparent}
+.add{margin-top:14px}.addrow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.clr{color:var(--mute);border-color:transparent;background:transparent}.addl{display:flex;flex-wrap:wrap;gap:8px}.pick{background:#1d6b47;border-color:#1d6b47;color:#fff}
 .pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:600;animation:rise .35s ease-out both}
 .chip button{min-height:34px;width:34px;padding:0;border:0;background:transparent;font-size:20px;color:var(--mute)}
@@ -108,7 +108,7 @@ canvas.snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
     <h2>Quiénes participan</h2>
     <p class="hint">El +54 9 11 ya está puesto: escribí solo los 8 números (por ejemplo 2345 6789). Si alguien no tiene WhatsApp, dejalo vacío y le copiás el link.</p>
     <div id="people"></div>
-    <div class="addrow"><button class="add" id="addP">+ Agregar persona</button><button class="add clr" id="clrP">Vaciar lista</button></div>
+    <div class="addrow"><span class="addl"><button class="add" id="addP">+ Agregar persona</button> <button class="add pick" id="pickC" hidden>Agregar desde contactos</button></span><button class="add clr" id="clrP">Vaciar lista</button></div>
   </div></section>
 
   <section class="band sec"><div class="wrap rise" style="animation-delay:.2s">
@@ -372,6 +372,18 @@ $('#people').addEventListener('click',e=>{
   save();renderPeople();renderExcl();
 });
 $('#addP').addEventListener('click',()=>{st.p.push(nw());save();renderPeople();renderExcl();const ins=document.querySelectorAll('#people .nm');ins[ins.length-1].focus()});
+function shortPhone(t){const d=(t||'').replace(/\D/g,'');for(const p of ['54911','5411','011','11','15']){if(d.startsWith(p)&&d.length-p.length===8)return d.slice(p.length).replace(/(\d{4})(\d{4})/,'$1 $2')}return (t||'').trim()}
+if('contacts' in navigator&&navigator.contacts&&'select' in navigator.contacts)$('#pickC').hidden=false;
+$('#pickC').addEventListener('click',async()=>{
+  let cs=[];try{cs=await navigator.contacts.select(['name','tel'],{multiple:true})}catch(e){return}
+  for(const c of cs){
+    const name=(c.name&&c.name[0]||'').trim(),tel=shortPhone(c.tel&&c.tel[0]||'');
+    if(!name&&!tel)continue;
+    const empty=st.p.find(p=>!p.name.trim()&&!p.phone.trim());
+    if(empty){empty.name=name;empty.phone=tel}else st.p.push({id:uid(),name,phone:tel});
+  }
+  save();renderPeople();renderExcl();
+});
 let clrT=0;
 $('#clrP').addEventListener('click',e=>{
   const b=e.currentTarget;
